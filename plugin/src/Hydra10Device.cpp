@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "Hydra10Device.h"
 
 #include <hidapi/hidapi.h>

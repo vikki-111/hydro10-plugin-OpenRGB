@@ -19,3 +19,7 @@ Switch the keyboard to Wired mode, connect USB-C, restart OpenRGB, and open the
 `Hydra 10` tab.
 
 See `docs/openrgb-plugin.md` and `docs/protocol.md` for details.
+
+## License
+
+The OpenRGB plugin is licensed GPL-2.0-or-later. See `LICENSE`.
