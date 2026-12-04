@@ -1,0 +1,9 @@
+{
+  "OpenRGBPluginAPIVersion": 5,
+  "Id": "org.openrgb.hydra10",
+  "Name": "Portronics Hydra 10",
+  "Description": "Per-key RGB control for the Portronics Hydra 10 over wired USB.",
+  "VersionStr": "0.1.0",
+  "Commit": "dev",
+  "Url": ""
+}

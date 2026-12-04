@@ -18,6 +18,8 @@ INCLUDEPATH += \
 
 LIBS += -lhidapi-hidraw
 
+DISTFILES += src/hydra10_plugin.json
+
 HEADERS += \
     src/OpenRGBHydra10Plugin.h \
     src/Hydra10PluginWidget.h
@@ -37,7 +39,8 @@ SOURCES += \
     src/Hydra10Protocol.cpp
 
 HEADERS += \
-    src/RGBController_Hydra10.h
+    src/Hydra10VirtualDevice.h
 
 SOURCES += \
-    src/RGBController_Hydra10.cpp
+    src/Hydra10VirtualDevice.cpp \
+    $$OPENRGB_SRC/RGBController/RGBControllerKeyNames.cpp

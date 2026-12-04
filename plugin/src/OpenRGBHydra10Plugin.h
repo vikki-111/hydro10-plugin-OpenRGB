@@ -9,12 +9,13 @@
 #include "OpenRGBPluginInterface.h"
 
 class Hydra10PluginWidget;
-class RGBController_Hydra10;
+class Hydra10VirtualDevice;
+class RGBControllerInterface;
 
 class OpenRGBHydra10Plugin : public QObject, public OpenRGBPluginInterface
 {
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID OpenRGBPluginInterface_IID)
+    Q_PLUGIN_METADATA(IID OpenRGBPluginInterface_IID FILE "hydra10_plugin.json")
     Q_INTERFACES(OpenRGBPluginInterface)
 
 public:
@@ -44,5 +45,6 @@ private:
     OpenRGBPluginAPIInterface* plugin_api = nullptr;
     QTimer* scan_timer = nullptr;
     Hydra10PluginWidget* widget = nullptr;
-    RGBController_Hydra10* controller = nullptr;
+    Hydra10VirtualDevice* virtual_device = nullptr;
+    RGBControllerInterface* controller = nullptr;
 };
