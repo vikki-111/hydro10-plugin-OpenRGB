@@ -33,9 +33,26 @@ def require_hid():
     return hid
 
 
+def matches_hydra10_device(device: dict) -> bool:
+    if device.get("interface_number") != INTERFACE:
+        return False
+
+    product = device.get("product_string") or ""
+    if product and "hydra 10" not in product.lower():
+        return False
+
+    usage_page = device.get("usage_page") or 0
+    usage = device.get("usage") or 0
+    if usage_page not in (0, 0xFF00):
+        return False
+    if usage_page == 0xFF00 and usage != 0x0001:
+        return False
+    return True
+
+
 def find_device(hid) -> dict | None:
     for device in hid.enumerate(VID, PID):
-        if device.get("interface_number") == INTERFACE:
+        if matches_hydra10_device(device):
             return device
     return None
 
@@ -62,10 +79,16 @@ def open_device(hid, device: dict):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Read-only bring-up probe for the Hydra 10")
+    parser = argparse.ArgumentParser(
+        description="Wired Hydra 10 bring-up probe (read-only info + optional direct-LED test)"
+    )
     parser.add_argument("--list", action="store_true", help="list matching HID devices")
-    parser.add_argument("--info", action="store_true", help="send the 0x82 info query")
-    parser.add_argument("--test", choices=("solid", "row"), help="send a direct-LED test frame")
+    parser.add_argument("--info", action="store_true", help="send the read-only 0x82 info query")
+    parser.add_argument(
+        "--test",
+        choices=("solid", "row"),
+        help="write a volatile direct-LED test frame (not read-only)",
+    )
     parser.add_argument("--color", default="ff0000", help="solid color as RRGGBB")
     parser.add_argument("--dry-run", action="store_true", help="print the frame instead of sending")
     args = parser.parse_args()
