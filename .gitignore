@@ -1,0 +1,13 @@
+# Plugin build artifacts
+plugin/build/
+plugin/*.o
+plugin/moc_*.cpp
+plugin/moc_*.o
+plugin/moc_predefs.h
+plugin/Makefile
+plugin/.qmake.stash
+
+# Python and test caches
+.pytest_cache/
+__pycache__/
+*.pyc

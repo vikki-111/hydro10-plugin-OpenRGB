@@ -1,0 +1,27 @@
+QT += core gui widgets
+
+TEMPLATE = lib
+CONFIG += plugin c++17
+TARGET = hydra10plugin
+DESTDIR = $$PWD/build
+
+OPENRGB_SRC = $$(OPENRGB_SRC)
+isEmpty(OPENRGB_SRC) {
+    error("Set OPENRGB_SRC to an OpenRGB 1.1 source tree")
+}
+
+INCLUDEPATH += \
+    $$PWD/src \
+    $$OPENRGB_SRC \
+    $$OPENRGB_SRC/RGBController \
+    $$OPENRGB_SRC/dependencies/json
+
+LIBS += -lhidapi-hidraw
+
+HEADERS += \
+    src/OpenRGBHydra10Plugin.h \
+    src/Hydra10PluginWidget.h
+
+SOURCES += \
+    src/OpenRGBHydra10Plugin.cpp \
+    src/Hydra10PluginWidget.cpp
