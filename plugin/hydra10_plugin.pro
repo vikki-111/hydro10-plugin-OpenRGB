@@ -25,3 +25,13 @@ HEADERS += \
 SOURCES += \
     src/OpenRGBHydra10Plugin.cpp \
     src/Hydra10PluginWidget.cpp
+
+HEADERS += \
+    src/Hydra10Controller.h \
+    src/Hydra10Device.h \
+    src/Hydra10Protocol.h
+
+SOURCES += \
+    src/Hydra10Controller.cpp \
+    src/Hydra10Device.cpp \
+    src/Hydra10Protocol.cpp
