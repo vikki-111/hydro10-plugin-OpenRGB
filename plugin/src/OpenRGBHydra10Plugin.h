@@ -4,9 +4,12 @@
 #include <QTimer>
 #include <QWidget>
 
+#include <string>
+
 #include "OpenRGBPluginInterface.h"
 
 class Hydra10PluginWidget;
+class RGBController_Hydra10;
 
 class OpenRGBHydra10Plugin : public QObject, public OpenRGBPluginInterface
 {
@@ -35,8 +38,11 @@ public:
 
 private:
     void ScanForDevice();
+    void RegisterController(const std::string& path);
+    void UnregisterController();
 
     OpenRGBPluginAPIInterface* plugin_api = nullptr;
     QTimer* scan_timer = nullptr;
     Hydra10PluginWidget* widget = nullptr;
+    RGBController_Hydra10* controller = nullptr;
 };

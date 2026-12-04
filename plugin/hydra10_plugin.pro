@@ -35,3 +35,9 @@ SOURCES += \
     src/Hydra10Controller.cpp \
     src/Hydra10Device.cpp \
     src/Hydra10Protocol.cpp
+
+HEADERS += \
+    src/RGBController_Hydra10.h
+
+SOURCES += \
+    src/RGBController_Hydra10.cpp

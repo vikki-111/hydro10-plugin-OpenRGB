@@ -1,10 +1,38 @@
 #include "OpenRGBHydra10Plugin.h"
 
+#include "Hydra10Controller.h"
+#include "Hydra10Device.h"
 #include "Hydra10PluginWidget.h"
+#include "RGBController_Hydra10.h"
+
+#include <hidapi/hidapi.h>
 
 #include <QAction>
 #include <QMenu>
 #include <QString>
+
+#include <iomanip>
+#include <sstream>
+#include <string>
+
+namespace {
+
+std::string hex_prefix(const hydra10::Frame& frame, std::size_t count)
+{
+    std::ostringstream output;
+    for (std::size_t index = 0; index < count; ++index)
+    {
+        if (index != 0)
+        {
+            output << ' ';
+        }
+        output << std::hex << std::setw(2) << std::setfill('0')
+               << static_cast<int>(frame[index]);
+    }
+    return output.str();
+}
+
+} // namespace
 
 OpenRGBHydra10Plugin::OpenRGBHydra10Plugin() = default;
 OpenRGBHydra10Plugin::~OpenRGBHydra10Plugin() = default;
@@ -66,20 +94,103 @@ void OpenRGBHydra10Plugin::Unload()
         delete scan_timer;
         scan_timer = nullptr;
     }
+
+    UnregisterController();
+
     widget = nullptr;
     plugin_api = nullptr;
 }
 
 void OpenRGBHydra10Plugin::ScanForDevice()
 {
-    if (!widget)
+    if (!plugin_api)
     {
         return;
     }
 
-    widget->SetStatus(
-        "Hydra 10 not connected",
-        "Switch the keyboard to Wired mode and connect the USB-C cable.");
+    const auto device = find_hydra10();
+    if (!device)
+    {
+        if (widget)
+        {
+            widget->SetStatus(
+                "Hydra 10 not connected",
+                "Switch the keyboard to Wired mode and connect the USB-C cable.");
+        }
+        return;
+    }
+
+    if (!controller)
+    {
+        RegisterController(device->path);
+        return;
+    }
+
+    if (controller->path() != device->path || !controller->is_connected())
+    {
+        controller->reconnect(device->path);
+    }
+
+    if (widget)
+    {
+        if (controller->is_connected())
+        {
+            widget->SetStatus(
+                "Hydra 10 connected · 68 LEDs",
+                QString::fromStdString(device->path));
+        }
+        else
+        {
+            widget->SetStatus(
+                "Hydra 10 reconnect failed",
+                "Check the cable and the hidraw permissions. Run the udev installer if needed.");
+        }
+    }
+}
+
+void OpenRGBHydra10Plugin::RegisterController(const std::string& path)
+{
+    hid_device* device = hid_open_path(path.c_str());
+    if (!device)
+    {
+        if (widget)
+        {
+            widget->SetStatus(
+                "Hydra 10 found, open failed",
+                "Check hidraw permissions. Run: sudo scripts/install_udev.sh");
+        }
+        return;
+    }
+
+    auto* hid_controller = new Hydra10Controller(device, path);
+
+    hydra10::Frame info{};
+    std::string detail = path + "\n68 LEDs · Modes: Direct, Off";
+    if (hid_controller->query_info(info))
+    {
+        detail += "\nInfo: " + hex_prefix(info, 32);
+    }
+
+    controller = new RGBController_Hydra10(hid_controller);
+    plugin_api->RegisterVirtualRGBControllerInThread(controller);
+
+    if (widget)
+    {
+        widget->SetStatus("Hydra 10 connected · 68 LEDs", QString::fromStdString(detail));
+    }
+}
+
+void OpenRGBHydra10Plugin::UnregisterController()
+{
+    if (controller)
+    {
+        if (plugin_api)
+        {
+            plugin_api->UnregisterVirtualRGBController(controller);
+        }
+        delete controller;
+        controller = nullptr;
+    }
 }
 
 void OpenRGBHydra10Plugin::OnProfileAboutToLoad() {}
