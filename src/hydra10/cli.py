@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import socket
 from pathlib import Path
 
@@ -12,10 +13,18 @@ from hydra10.beat import BeatDetector
 from hydra10.daemon import HydraDaemon
 from hydra10.effects import make_effect
 from hydra10.layout import load_layout
-from hydra10.sdk import DEVICE_NAME, OpenRGBTransport
+from hydra10.sdk import DEVICE_NAME, OpenRGBTransport, TransportError
 from hydra10.spectrum import SpectrumAnalyzer
 
 console = Console()
+
+
+def all_controllers_enabled(text: str) -> bool:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return False
+    return bool(data.get("Server", {}).get("all_controllers", False))
 
 
 @click.group()
@@ -47,7 +56,7 @@ def doctor() -> None:
     try:
         config_path = Path.home() / ".config/OpenRGB/OpenRGB.json"
         text = config_path.read_text()
-        if '"all_controllers": true' not in text.replace(" ", ""):
+        if not all_controllers_enabled(text):
             issues.append("Set Server.all_controllers=true so the SDK exposes plugin controllers.")
     except OSError:
         issues.append("OpenRGB config not found; start OpenRGB once.")
@@ -78,20 +87,24 @@ def _run_audio_effect(
 ) -> None:
     layout = load_layout()
     transport = OpenRGBTransport()
-    transport.connect()
-    source = audio.ParecSource(monitor)
-    source.open()
-    analyzer = SpectrumAnalyzer(sensitivity=sensitivity)
-    detector = BeatDetector()
-    effect_impl = make_effect(name, layout, palette=palette)
-    daemon = HydraDaemon(transport, source, analyzer, detector, effect_impl)
+    source = None
     try:
+        transport.connect()
+        source = audio.ParecSource(monitor)
+        source.open()
+        analyzer = SpectrumAnalyzer(sensitivity=sensitivity)
+        detector = BeatDetector()
+        effect_impl = make_effect(name, layout, palette=palette)
+        daemon = HydraDaemon(transport, source, analyzer, detector, effect_impl)
         if seconds is None:
             daemon.run()
         else:
             daemon.run(max_frames=int(seconds * daemon.fps))
+    except (TransportError, audio.AudioError) as error:
+        raise click.ClickException(str(error)) from error
     finally:
-        source.close()
+        if source is not None:
+            source.close()
         transport.close()
 
 
@@ -110,7 +123,10 @@ def effect(name: str, monitor: str | None, palette: str, sensitivity: float, sec
 def status() -> None:
     """Show the connected OpenRGB device and modes."""
     transport = OpenRGBTransport()
-    transport.connect()
+    try:
+        transport.connect()
+    except TransportError as error:
+        raise click.ClickException(str(error)) from error
     device = transport.device
     table = Table(title="Hydra 10")
     table.add_column("Field")
