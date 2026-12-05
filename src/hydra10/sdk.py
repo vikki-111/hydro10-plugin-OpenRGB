@@ -47,6 +47,8 @@ class OpenRGBTransport:
 
     def close(self) -> None:
         if self.client is not None:
-            self.client.close()
+            disconnect = getattr(self.client, "disconnect", None)
+            if callable(disconnect):
+                disconnect()
         self.client = None
         self.device = None
