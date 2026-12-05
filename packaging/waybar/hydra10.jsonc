@@ -1,0 +1,6 @@
+"custom/hydra10": {
+  "exec": "hydra status",
+  "interval": 5,
+  "return-type": "text",
+  "tooltip": true
+}

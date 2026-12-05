@@ -2,9 +2,9 @@
 
 Linux-native control for the Portronics Hydra 10 keyboard.
 
-This milestone (M0-M1) contains the OpenRGB plugin and the hardware bring-up
-tools. The Python companion UI, effects, and keyd integration follow in later
-milestones.
+M0-M1 contains the OpenRGB plugin and hardware bring-up tools. M2-M3 adds the
+effects companion: OpenRGB SDK transport, static/animated effects, and a
+spectrum + beat music visualizer. Keyd remapping is deferred.
 
 ## Quick start
 
@@ -19,6 +19,19 @@ Switch the keyboard to Wired mode, connect USB-C, restart OpenRGB, and open the
 `Hydra 10` tab.
 
 See `docs/openrgb-plugin.md` and `docs/protocol.md` for details.
+
+## Effects companion
+
+```sh
+openrgb --startminimized --server
+uv sync
+uv run hydra doctor
+uv run hydra audio devices
+uv run hydra effect audio
+```
+
+For the systemd unit, install the console script with `uv tool install .`.
+See `docs/effects.md` for monitor selection, profiles, and music sync.
 
 ## License
 
