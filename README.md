@@ -33,6 +33,14 @@ uv run hydra10 effect audio
 For the systemd unit, install the console script with `uv tool install .`.
 See `docs/effects.md` for monitor selection, profiles, and music sync.
 
+## Community audio visualizer
+
+The OpenRGB Effects Plugin adds `AudioVisualizer`, `AudioSync`, `AudioVUMeter`,
+and other community effects. The local setup auto-starts an `AudioVisualizer`
+profile from `hydra10-effects`; see
+`docs/community-effects-plugin.md` for tuning and switching engines. Do not
+run it together with `hydra10d`, because both write Direct mode.
+
 ## License
 
 The OpenRGB plugin is licensed GPL-2.0-or-later. See `LICENSE`.

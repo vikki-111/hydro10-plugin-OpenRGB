@@ -1,5 +1,10 @@
 # Effects and music sync
 
+This is the bundled companion. For the community OpenRGB Effects Plugin
+(`AudioVisualizer`, audio shaders, Ambilight), see
+[`community-effects-plugin.md`](community-effects-plugin.md). Run one engine
+at a time.
+
 ## Start OpenRGB
 
 The companion uses the OpenRGB SDK, not HID directly:
