@@ -1,11 +1,18 @@
 # 2.4 GHz dongle feasibility
 
-Status: **not viable for per-key RGB or music sync**. The dongle exposes no
-full LED channel; only the keyboard's onboard modes are available in wireless
-mode.
+Status: **no per-key RGB or music sync; onboard-mode control is unproven but
+not ruled out**. The dongle exposes no full LED channel, so it cannot carry a
+520-byte per-key frame. Whether it can switch the keyboard's built-in lighting
+modes through the 7-byte vendor report is still an open question.
 
 Probed on 2026-12-06 with the dongle (`3554:fa09`, "Compx Hydra 10")
 connected and the keyboard in 2.4 GHz mode.
+
+> Probe honesty note: the first pass was not fully read-only. Writes of a
+> zeroed `0x06` output report, a wired-style `0x82` query, and 19-byte `0x13`
+> commands were sent. The keyboard switched to a static WASD/arrow/Esc
+> lighting state, which `Fn + Shift` reverted. Treat `0x06` as a live output
+> report, not a safe read channel.
 
 ## What the dongle exposes
 
@@ -30,7 +37,9 @@ bandwidth in any dongle report to carry a per-key frame.
 ## Vendor channel behavior
 
 - Feature report `0x06` on interface 1 is stable at
-  `06 00 02 64 64 64 99 10` while idle.
+  `06 00 02 64 64 64 99 10` while idle. It accepted a zeroed write and the
+  keyboard's lighting state changed, so `0x06` is a live output report and
+  must be treated as write-only/stateful.
 - Report `0x13` echoes the write payload and appends a checksum (sum of the
   preceding bytes). Sending `13 01 AA BB CC ...` returns the same bytes plus
   `0x45`. All tested opcodes (`0x01`–`0x04`, `0x82`) echo back; `0x00`, `0x08`,
@@ -40,8 +49,17 @@ bandwidth in any dongle report to carry a per-key frame.
   at all.
 - Input reports on interface 1 stayed silent during the probe.
 
-The echo and checksum suggest a firmware command parser exists, but no
-readable state and no LED payload channel were found.
+The `0x13` echo and checksum show a command parser exists. The `0x06` write
+demonstrates that the dongle can change onboard lighting state, even though it
+cannot carry a per-key frame. Which `0x06` values select which onboard mode is
+not yet known.
+
+## Safety for any future probe
+
+- `0x06` is a live output report on interface 1, not a read-only channel.
+- Keep `Fn + Shift` ready; it restored the lighting after the accidental write.
+- Do not batch writes. Change one byte, observe, revert.
+- Do not probe while the keyboard is the only input device.
 
 ## Prior art
 
@@ -61,23 +79,28 @@ readable state and no LED payload channel were found.
 - Typing and all key functions.
 - The keyboard's 20 onboard lighting modes, brightness, and speed through the
   Fn shortcuts.
+- On this unit, **Fn + Shift** cycles the onboard patterns (community reviews
+  list Fn + \\ and Fn + Enter; trust the keyboard over the reviews).
 - Battery and connection status through the standard HID reports.
 
 ## Options considered
 
 1. **Keep wired for effects.** Recommended. All existing effects, the bundled
    companion, and the OpenRGB Effects Plugin already work this way.
-2. **Onboard-mode sync over the dongle.** Would require reverse-engineering a
-   firmware command set with no public documentation. Each candidate command
-   risks leaving the keyboard in an unknown state, and the 7-byte channel has
-   no room for a mode-plus-color payload. Not worth the risk without a
-   captured vendor tool.
+2. **Onboard-mode control over the dongle.** The `0x06` write did change the
+   lighting, so this is a real, if narrow, possibility. Reverse-engineering it
+   needs a deliberate write-probe that captures each `0x06` value's visible
+   result. Each probe must be reversible with `Fn + Shift`, and the keyboard
+   should be watched the whole time. Not worth doing casually.
 3. **Bluetooth.** Even less promising: no vendor interface, no feature
    reports, no command channel.
 
 ## Recommendation
 
-Treat 2.4 GHz and Bluetooth as typing-only modes. Per-key effects and music
-sync stay wired. If a Windows vendor utility for the dongle ever surfaces,
-capture its USB traffic first; that would be the only responsible basis for a
-wireless lighting implementation.
+Treat 2.4 GHz and Bluetooth as typing-only modes for per-key effects and music
+sync. Per-key effects stay wired.
+
+If onboard-mode control is worth pursuing, run a separate, explicitly approved
+write-probe: one `0x06` byte pattern per step, record the resulting mode, and
+revert with `Fn + Shift` after each. Never batch writes, and never probe while
+the keyboard is the only input device.
