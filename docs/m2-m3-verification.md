@@ -24,3 +24,11 @@
 - OpenRGB must run with `--server`, and `Server.all_controllers` must be `true` for the SDK to expose the plugin controller.
 - The CLI is `hydra10`, avoiding the system THC `hydra` password tool. Use `uv run hydra10 ...` or `python -m hydra10 ...`.
 - The `--seconds` option stops the effect loop; the plugin's 1-second keepalive continues to hold the last frame until OpenRGB stops.
+
+## Post-review checks
+
+- CLI renamed to `hydra10` to avoid the system THC `hydra` binary. `hydra10 status --json` and `hydra10 waybar` were verified.
+- `doctor` now prints the default monitor, a source-selection hint, and checks `parec`.
+- `static` and `rainbow` run without opening an audio monitor; audio effects still require one.
+- Profiles are read for monitor, sensitivity, smoothing, palette, and beat gain.
+- OpenRGB disconnects are wrapped as `TransportError`; the daemon reconnects with a 2-second backoff (covered by unit tests).
