@@ -33,6 +33,10 @@ uv run hydra10 effect audio
 For the systemd unit, install the console script with `uv tool install .`.
 See `docs/effects.md` for monitor selection, profiles, and music sync.
 
+The 2.4 GHz dongle and Bluetooth are typing-only: their largest vendor report
+is 19 bytes, while a per-key frame needs 520. See
+`docs/dongle-feasibility.md`.
+
 ## Community audio visualizer
 
 The OpenRGB Effects Plugin adds `AudioVisualizer`, `AudioSync`, `AudioVUMeter`,
