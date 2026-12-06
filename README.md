@@ -25,9 +25,9 @@ See `docs/openrgb-plugin.md` and `docs/protocol.md` for details.
 ```sh
 openrgb --startminimized --server
 uv sync
-uv run hydra doctor
-uv run hydra audio devices
-uv run hydra effect audio
+uv run hydra10 doctor
+uv run hydra10 audio devices
+uv run hydra10 effect audio
 ```
 
 For the systemd unit, install the console script with `uv tool install .`.

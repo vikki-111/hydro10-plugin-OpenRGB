@@ -4,7 +4,7 @@ After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=%h/.local/bin/hydra daemon
+ExecStart=%h/.local/bin/hydra10 daemon
 Restart=on-failure
 RestartSec=2
 

@@ -1,6 +1,14 @@
+from copy import deepcopy
+
 from click.testing import CliRunner
 
-from hydra10.cli import all_controllers_enabled, main
+from hydra10.cli import (
+    all_controllers_enabled,
+    main,
+    needs_audio,
+    resolve_effect_settings,
+)
+from hydra10.profiles import DEFAULT_CONFIG
 from hydra10.sdk import TransportError
 
 
@@ -27,3 +35,22 @@ def test_status_reports_transport_error(monkeypatch):
     result = CliRunner().invoke(main, ["status"])
     assert result.exit_code != 0
     assert "OpenRGB is not running" in result.output
+
+
+def test_only_audio_effects_need_a_source():
+    assert needs_audio("audio")
+    assert needs_audio("spectrum")
+    assert not needs_audio("static")
+    assert not needs_audio("rainbow")
+
+
+def test_resolve_effect_settings_uses_config_defaults():
+    config = deepcopy(DEFAULT_CONFIG)
+    monitor, palette, sensitivity, smoothing, beat_gain = resolve_effect_settings(
+        config, None, None, None
+    )
+    assert monitor is None
+    assert palette == "catppuccin"
+    assert sensitivity == 1.0
+    assert smoothing == 0.75
+    assert beat_gain == 0.65

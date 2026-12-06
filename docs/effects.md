@@ -13,27 +13,27 @@ Make sure `Server.all_controllers` is `true` in `~/.config/OpenRGB/OpenRGB.json`
 ## List monitor sources
 
 ```sh
-hydra audio devices
+hydra10 audio devices
 ```
 
 If the default source is silent, pass the active sink's monitor:
 
 ```sh
-hydra effect audio --monitor alsa_output.pci-0000_05_00.6.analog-stereo.monitor
+hydra10 effect audio --monitor alsa_output.pci-0000_05_00.6.analog-stereo.monitor
 ```
 
 ## Spectrum + beat
 
 ```sh
-hydra effect audio --palette catppuccin --sensitivity 1.2
+hydra10 effect audio --palette catppuccin --sensitivity 1.2
 ```
 
 The effect maps log-spaced frequency bands to the 15 keyboard columns and adds
 a decaying pulse on detected beats. Static and rainbow presets are available:
 
 ```sh
-hydra effect static
-hydra effect rainbow
+hydra10 effect static
+hydra10 effect rainbow
 ```
 
 ## Profiles

@@ -15,7 +15,7 @@ dependencies = [
 dev = ["pytest>=8.0"]
 
 [project.scripts]
-hydra = "hydra10.cli:main"
+hydra10 = "hydra10.cli:main"
 
 [build-system]
 requires = ["hatchling"]

@@ -1,6 +1,6 @@
 "custom/hydra10": {
-  "exec": "hydra status",
+  "exec": "hydra10 waybar",
   "interval": 5,
-  "return-type": "text",
+  "return-type": "json",
   "tooltip": true
 }

@@ -107,7 +107,7 @@ dependencies = [
 dev = ["pytest>=8.0"]
 
 [project.scripts]
-hydra = "hydra10.cli:main"
+hydra10 = "hydra10.cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -634,7 +634,7 @@ class ParecSource:
     def __init__(self, monitor: str | None = None, sample_rate: int = 48000):
         self.monitor = monitor or default_monitor()
         if not self.monitor:
-            raise AudioError("No monitor source found. Run `hydra audio devices`.")
+            raise AudioError("No monitor source found. Run `hydra10 audio devices`.")
         self.sample_rate = sample_rate
         self.process: subprocess.Popen | None = None
 
@@ -1002,7 +1002,7 @@ git commit -m "feat: add effects engine with spectrum and beat rendering"
 
 **Interfaces:**
 - Consumes: transport, audio, spectrum, beat, effects.
-- Produces: `load_config()`, `save_config()`, `DEFAULT_CONFIG`; `HydraDaemon.run(max_frames=None, sleep=time.sleep)`; CLI `hydra` commands.
+- Produces: `load_config()`, `save_config()`, `DEFAULT_CONFIG`; `HydraDaemon.run(max_frames=None, sleep=time.sleep)`; CLI `hydra10` commands.
 
 - [ ] **Step 1: Write the failing profile test**
 
@@ -1418,7 +1418,7 @@ After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=%h/.local/bin/hydra daemon
+ExecStart=%h/.local/bin/hydra10 daemon
 Restart=on-failure
 RestartSec=2
 
@@ -1432,7 +1432,7 @@ Create `packaging/waybar/hydra10.jsonc`:
 
 ```jsonc
 "custom/hydra10": {
-  "exec": "hydra status",
+  "exec": "hydra10 status",
   "interval": 5,
   "return-type": "text",
   "tooltip": true
@@ -1459,27 +1459,27 @@ Make sure `Server.all_controllers` is `true` in `~/.config/OpenRGB/OpenRGB.json`
 ## List monitor sources
 
 ```sh
-hydra audio devices
+hydra10 audio devices
 ```
 
 If the default source is silent, pass the active sink's monitor:
 
 ```sh
-hydra effect audio --monitor alsa_output.pci-0000_05_00.6.analog-stereo.monitor
+hydra10 effect audio --monitor alsa_output.pci-0000_05_00.6.analog-stereo.monitor
 ```
 
 ## Spectrum + beat
 
 ```sh
-hydra effect audio --palette catppuccin --sensitivity 1.2
+hydra10 effect audio --palette catppuccin --sensitivity 1.2
 ```
 
 The effect maps log-spaced frequency bands to the 15 keyboard columns and adds
 a decaying pulse on detected beats. Static and rainbow presets are available:
 
 ```sh
-hydra effect static
-hydra effect rainbow
+hydra10 effect static
+hydra10 effect rainbow
 ```
 
 ## Profiles
@@ -1497,16 +1497,16 @@ Add an effects quick start:
 
 ```sh
 uv sync
-uv run hydra doctor
-uv run hydra audio devices
-uv run hydra effect audio
+uv run hydra10 doctor
+uv run hydra10 audio devices
+uv run hydra10 effect audio
 ```
 
 For the systemd unit, install the console script into `~/.local/bin`:
 
 ```sh
 uv tool install .
-hydra doctor
+hydra10 doctor
 ```
 
 See `docs/effects.md` for monitor selection, profiles, and music sync.
@@ -1518,8 +1518,8 @@ Run:
 
 ```bash
 uv sync
-uv run hydra --help
-uv run hydra doctor || true
+uv run hydra10 --help
+uv run hydra10 doctor || true
 ```
 
 Expected: CLI help lists `audio`, `doctor`, `effect`, `status`, and `daemon`.
@@ -1550,8 +1550,8 @@ Run:
 openrgb --startminimized --server > /tmp/openrgb.log 2>&1 &
 echo $! > /tmp/openrgb.pid
 sleep 3
-uv run hydra status
-uv run hydra doctor
+uv run hydra10 status
+uv run hydra10 doctor
 ```
 
 Expected: `Portronics Hydra 10`, 68 LEDs, modes Off/Direct; doctor passes (or explains a fixable audio issue).
@@ -1561,7 +1561,7 @@ Expected: `Portronics Hydra 10`, 68 LEDs, modes Off/Direct; doctor passes (or ex
 Run:
 
 ```bash
-uv run hydra audio devices
+uv run hydra10 audio devices
 pactl get-default-sink
 ```
 
@@ -1572,7 +1572,7 @@ Expected: at least one monitor is listed. If the default sink is silent, use the
 Play music on the selected sink, then run:
 
 ```bash
-uv run hydra effect audio --monitor <active-monitor> --sensitivity 1.2
+uv run hydra10 effect audio --monitor <active-monitor> --sensitivity 1.2
 ```
 
 Expected:
@@ -1586,8 +1586,8 @@ Expected:
 Run:
 
 ```bash
-uv run hydra effect static
-uv run hydra effect rainbow
+uv run hydra10 effect static
+uv run hydra10 effect rainbow
 ```
 
 Expected: static fills the board; rainbow cycles smoothly. Each exits with Ctrl+C.
@@ -1605,9 +1605,9 @@ Create `docs/m2-m3-verification.md`:
 
 | Check | Result |
 |---|---|
-| `hydra status` sees Portronics Hydra 10 with 68 LEDs | |
-| `hydra doctor` passes the OpenRGB and audio checks | |
-| `hydra audio devices` lists monitors | |
+| `hydra10 status` sees Portronics Hydra 10 with 68 LEDs | |
+| `hydra10 doctor` passes the OpenRGB and audio checks | |
+| `hydra10 audio devices` lists monitors | |
 | Spectrum columns track real music | |
 | Beat pulses align with real music | |
 | Silence does not strobe | |

@@ -118,7 +118,7 @@ The keyboard uses sparse vendor LED indices. The 68 keys map to indices up to 95
 └───────────────┬──────────────────┘
       ┌─────────┴─────────┐
 ┌─────▼──────┐    ┌───────▼───────┐
-│ hydra CLI  │    │ hydra TUI     │
+│ hydra10 CLI  │    │ hydra10 TUI     │
 │ + Waybar   │    │ (Textual)     │
 └────────────┘    └───────────────┘
 ```
@@ -318,7 +318,7 @@ The effect loop composes a base effect plus a reactive overlay. Frames are dropp
 ### 6.6 OpenRGB startup
 
 - The SDK server defaults to port 6742. Start OpenRGB with `--server` and enable `Server.all_controllers=true` so plugin/virtual controllers are exposed to SDK clients.
-- `hydra doctor` checks the port and the setting, and explains how to fix them.
+- `hydra10 doctor` checks the port and the setting, and explains how to fix them.
 - Add `openrgb --startminimized --server` to the Hyprland autostart (the Lua equivalent of `exec-once`).
 - The daemon keeps retrying while OpenRGB is unavailable.
 
@@ -355,7 +355,7 @@ l = right
 - Macros support text and key sequences.
 - `command()` is disabled by default because keyd executes it as root.
 - Key names are validated against `keyd list-keys` and the layout JSON.
-- `hydra remap discover` runs `keyd monitor` to confirm emitted key names.
+- `hydra10 remap discover` runs `keyd monitor` to confirm emitted key names.
 - The keyboard's Fn key is handled internally and never reaches keyd. The app does not offer to remap it; layer keys come from Caps, Space, right Alt, or another visible key.
 
 ### 7.2 Validation and guided apply
@@ -382,7 +382,7 @@ The companion never invokes `sudo` on its own.
 
 ### 7.4 Bluetooth
 
-`hydra remap discover` captures the Bluetooth device ID with `keyd monitor`. The app can add that ID to `[ids]` so remaps work in all three connection modes.
+`hydra10 remap discover` captures the Bluetooth device ID with `keyd monitor`. The app can add that ID to `[ids]` so remaps work in all three connection modes.
 
 ### 7.5 App-specific keymaps
 
@@ -393,27 +393,27 @@ keyd's `keyd-application-mapper` supports X, Sway, and GNOME, not Hyprland. The 
 ### 8.1 CLI
 
 ```sh
-hydra info
-hydra status [--json]
-hydra rgb set '#cba6f7'
-hydra rgb set '#f38ba8' --key A
-hydra rgb effect rainbow --speed 1.2
-hydra rgb off
-hydra brightness 0.6
-hydra profile list|use|save|show
-hydra effect audio [--palette catppuccin] [--sensitivity 1.0]
-hydra effect preset rainbow
-hydra audio devices
-hydra tui
-hydra doctor
-hydra probe
-hydra waybar
-hydra setup
+hydra10 info
+hydra10 status [--json]
+hydra10 rgb set '#cba6f7'
+hydra10 rgb set '#f38ba8' --key A
+hydra10 rgb effect rainbow --speed 1.2
+hydra10 rgb off
+hydra10 brightness 0.6
+hydra10 profile list|use|save|show
+hydra10 effect audio [--palette catppuccin] [--sensitivity 1.0]
+hydra10 effect preset rainbow
+hydra10 audio devices
+hydra10 tui
+hydra10 doctor
+hydra10 probe
+hydra10 waybar
+hydra10 setup
 ```
 
-- `hydra setup` is a guided installer for the udev rule, plugin build/install, Python package, and user service. It prints privileged commands instead of running them silently.
-- `hydra probe` is read-only and saves JSON under `~/.local/share/hydra10/probes/`.
-- `hydra status --json` is stable for scripts.
+- `hydra10 setup` is a guided installer for the udev rule, plugin build/install, Python package, and user service. It prints privileged commands instead of running them silently.
+- `hydra10 probe` is read-only and saves JSON under `~/.local/share/hydra10/probes/`.
+- `hydra10 status --json` is stable for scripts.
 
 ### 8.2 TUI
 
@@ -429,27 +429,27 @@ The TUI is keyboard-first. Mouse input is optional. If the daemon is not running
 
 ### 8.3 Waybar
 
-`hydra waybar` prints:
+`hydra10 waybar` prints:
 
 ```json
 {"text":"  Hydra","tooltip":"Wired · catppuccin · spectrum+beat\nOpenRGB: connected","class":"wired"}
 ```
 
 - When unavailable: `text: "Hydra off"`, `class: "off"`.
-- Suggested actions: left-click opens `hydra tui` in kitty; right-click cycles profile; scroll adjusts brightness.
+- Suggested actions: left-click opens `hydra10 tui` in kitty; right-click cycles profile; scroll adjusts brightness.
 - The repository includes a Catppuccin CSS snippet. The tooltip shows the active effect and audio source.
 
 ### 8.4 Diagnostics
 
-- `hydra info` uses the OpenRGB SDK device description (name, 68 LEDs, plugin version, model/firmware info; raw hex when unidentified). It avoids direct HID access while OpenRGB is driving.
-- `hydra doctor` checks:
+- `hydra10 info` uses the OpenRGB SDK device description (name, 68 LEDs, plugin version, model/firmware info; raw hex when unidentified). It avoids direct HID access while OpenRGB is driving.
+- `hydra10 doctor` checks:
   - udev rule and hidraw permissions
   - OpenRGB installed, running, SDK port 6742, `Server.all_controllers=true`, device visible
   - daemon service and socket
   - `input` group membership for evdev reactive effects
   - optional audio dependencies (`parec` or `pw-record`, NumPy) and screen dependencies (`grim`, Pillow)
   - selected PipeWire monitor source is available
-- `hydra probe` collects read-only data:
+- `hydra10 probe` collects read-only data:
   - USB descriptors, product/manufacturer strings, interfaces, usage pages, feature report sizes
   - model query `0x82`
   - report IDs 3, 5, and 6 (input and feature)
@@ -464,7 +464,7 @@ The TUI is keyboard-first. Mouse input is optional. If the daemon is not running
 - No root daemon. The udev rule grants the desktop user access through `TAG+="uaccess"` and the `input` group.
 - Audio capture reads the local PipeWire monitor only; screen/wallpaper sampling is local and optional. No capture is uploaded.
 - keyd is out of scope for this milestone: no config generation, no privileged helper, no IPC.
-- `hydra probe` is read-only. It refuses to open the vendor interface while the plugin is actively driving it, and it recommends stopping RGB control first.
+- `hydra10 probe` is read-only. It refuses to open the vendor interface while the plugin is actively driving it, and it recommends stopping RGB control first.
 - Audio capture, screen capture, and wallpaper sampling run locally. They are optional extras and off by default.
 - No credentials or secrets are stored. Profiles contain colors and effect parameters only.
 
@@ -490,12 +490,12 @@ The TUI is keyboard-first. Mouse input is optional. If the daemon is not running
 - Unplug/replug and OpenRGB restart recovery.
 - 2.4 GHz and Bluetooth messaging: per-key effects are unavailable.
 - Waybar status and click actions.
-- `hydra doctor` on a healthy and a broken audio/OpenRGB setup.
+- `hydra10 doctor` on a healthy and a broken audio/OpenRGB setup.
 
 ### Safety tests
 
 - Assert the plugin never emits `0x04` or `0x0A`.
-- Assert `hydra probe` never sends write commands.
+- Assert `hydra10 probe` never sends write commands.
 - Assert the companion never writes keyd configuration or invokes privileged commands.
 
 ### Performance
@@ -506,7 +506,7 @@ The TUI is keyboard-first. Mouse input is optional. If the daemon is not running
 
 ## 11. Packaging and installation
 
-- Python package with `pyproject.toml` and `uv.lock`; console scripts `hydra` and `hydra10d`.
+- Python package with `pyproject.toml` and `uv.lock`; console scripts `hydra10` and `hydra10d`.
 - Extras: `[reactive]` (evdev), `[audio]` (NumPy and PipeWire tools), `[screen]` (Pillow and grim), `[dev]` (pytest, ruff).
 - Plugin: qmake6 project, `build.sh`, layout generator, install/uninstall scripts for `~/.config/OpenRGB/plugins/`.
 - System assets:
@@ -554,14 +554,14 @@ The OpenRGB plugin milestone (M0–M1) is complete. The effects-first plan cover
 
 - Wired mode: OpenRGB shows 68 LEDs; static, animated, reactive, and spectrum + beat effects work at 20–30 FPS.
 - The CLI/daemon applies effect profiles without a TUI and survives OpenRGB restarts.
-- Waybar shows the active effect/profile; `hydra doctor` explains every common failure.
+- Waybar shows the active effect/profile; `hydra10 doctor` explains every common failure.
 - No keyboard config or firmware writes.
 - Unplug/replug and OpenRGB restart recover without manual intervention.
 - 2.4 GHz and Bluetooth: the UI clearly states that per-key effects need the cable; keyd is out of scope.
 
 ## 15. Prior art and credits
 
-- MRtojisan, `portronics-hydra-10-SignalRGB-Plugin`: layout, LED indices, and direct-LED packet.
+- MRtojisan, `portronics-hydra10-10-SignalRGB-Plugin`: layout, LED indices, and direct-LED packet.
 - OpenRGB, `SinowealthKeyboard10cController`: HID interface, model query, and keepalive behavior.
 - keyd by Raheman Vaiya: future reference for remapping; out of the current effects-first scope.
 - openrgb-python by jath03: SDK client reference.

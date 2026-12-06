@@ -6,9 +6,9 @@
 
 | Check | Result |
 |---|---|
-| `hydra status` sees Portronics Hydra 10 with 68 LEDs | **pass** — device, 68 LEDs, Off/Direct |
-| `hydra doctor` passes the OpenRGB and audio checks | **pass** — after fixing `all_controllers` parsing and client cleanup |
-| `hydra audio devices` lists monitors | **pass** — HDMI and analog monitors listed |
+| `hydra10 status` sees Portronics Hydra 10 with 68 LEDs | **pass** — device, 68 LEDs, Off/Direct |
+| `hydra10 doctor` passes the OpenRGB and audio checks | **pass** — after fixing `all_controllers` parsing and client cleanup |
+| `hydra10 audio devices` lists monitors | **pass** — HDMI and analog monitors listed |
 | Spectrum columns track music | **pass** — generated 30 s beat/sweep track on the analog monitor; columns moved with the sweep |
 | Beat pulses align with music | **pass** — user observed the board blinking on the kick pulses; frames sampled at the same time |
 | Silence does not strobe | **pass in unit tests** — silence tests and steady-tone beat test pass; the effect settles to its ambient level |
@@ -22,5 +22,5 @@
 - The Super key issue was OS behavior, not the companion or the keyboard.
 - The test track was generated locally and played to the analog monitor via PipeWire; the user's music was not routed to a PipeWire sink at test time.
 - OpenRGB must run with `--server`, and `Server.all_controllers` must be `true` for the SDK to expose the plugin controller.
-- The CLI is currently invoked as `hydra`; that name also exists as the THC password tool on this host. Use `uv run python -m hydra10` when the console script is ambiguous. A future rename to `hydra10` would remove the collision.
+- The CLI is `hydra10`, avoiding the system THC `hydra` password tool. Use `uv run hydra10 ...` or `python -m hydra10 ...`.
 - The `--seconds` option stops the effect loop; the plugin's 1-second keepalive continues to hold the last frame until OpenRGB stops.
