@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 import subprocess
 
 import numpy as np
@@ -39,6 +40,10 @@ class ParecSource:
         self.process: subprocess.Popen | None = None
 
     def open(self) -> None:
+        if shutil.which("parec") is None:
+            raise AudioError(
+                "parec not found. Install PipeWire/PulseAudio tools, then run `hydra10 audio devices`."
+            )
         command = [
             "parec",
             f"--device={self.monitor}",
@@ -54,10 +59,21 @@ class ParecSource:
             raise AudioError("audio source is not open")
         raw = self.process.stdout.read(frames * 4)
         if not raw:
-            raise AudioError("audio source closed")
+            raise AudioError(
+                f"no audio from monitor {self.monitor}; run `hydra10 audio devices` "
+                "and pass --monitor <name>"
+            )
         return np.frombuffer(raw, dtype="<f4")
 
     def close(self) -> None:
         if self.process is not None:
             self.process.terminate()
             self.process = None
+
+
+class SilentSource:
+    def read(self, frames: int) -> np.ndarray:
+        return np.zeros(frames, dtype=np.float32)
+
+    def close(self) -> None:
+        pass

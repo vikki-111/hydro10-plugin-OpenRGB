@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import time
 
+from hydra10.audio import AudioError
 from hydra10.beat import BeatDetector
 from hydra10.effects import AudioState, Effect
 from hydra10.sdk import TransportError
@@ -24,8 +25,8 @@ class HydraDaemon:
             started = time.monotonic()
             try:
                 samples = self.source.read(self.analyzer.fft_size)
-            except RuntimeError:
-                break
+            except AudioError:
+                raise
             spectrum = self.analyzer.analyze(samples)
             now = time.monotonic()
             beat = self.detector.process(spectrum.levels, now)
@@ -41,7 +42,10 @@ class HydraDaemon:
                 self.transport.set_colors(frame)
                 self.frames_sent += 1
             except TransportError:
-                self.transport.connect()
+                try:
+                    self.transport.connect()
+                except TransportError:
+                    sleep(2.0)
                 continue
             elapsed = time.monotonic() - started
             if elapsed < frame_time:
