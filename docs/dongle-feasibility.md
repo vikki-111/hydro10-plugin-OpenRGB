@@ -1,9 +1,35 @@
-# 2.4 GHz dongle feasibility
+# Wireless feasibility (2.4 GHz dongle + Bluetooth)
 
-Status: **no per-key RGB or music sync; onboard-mode control is unproven but
-not ruled out**. The dongle exposes no full LED channel, so it cannot carry a
-520-byte per-key frame. Whether it can switch the keyboard's built-in lighting
-modes through the 7-byte vendor report is still an open question.
+Status: **no per-key RGB or music sync over either wireless mode**. Both
+transports expose a vendor channel far too small for a per-key frame, and
+neither reports or accepts onboard lighting state.
+
+## Bluetooth
+
+Probed on 2026-12-06 by pairing the keyboard (`Hydra 10 5.3`,
+`EC:1F:F4:02:D3:70`, random address) and reading its HID report descriptor and
+vendor reports. Pairing was required to open the HID node; no writes were sent.
+
+The Bluetooth HID descriptor exposes report `0x13` (usage page `0xFF02`,
+19 data bytes) as **input and output**. The dongle exposes the same report as
+output only.
+
+A 20-second passive capture produced 29 identical reports, roughly every
+0.7 s:
+
+```
+13 0a 01 00 04 07 00 00 00 00 00 00 00 00 00 00 00 00 00 29
+```
+
+- `0x29` is the checksum (sum of the preceding bytes), consistent with the
+  dongle's `0x13` echo behavior.
+- Pressing the onboard lighting shortcut (`Fn + Shift`) produced **no change**
+  in the payload, so the channel does not report the active mode.
+
+Bluetooth therefore offers no readable lighting state and no documented
+command. Even if it did, 19 bytes cannot carry a 519-byte per-key frame.
+
+## 2.4 GHz dongle
 
 Probed on 2026-12-06 with the dongle (`3554:fa09`, "Compx Hydra 10")
 connected and the keyboard in 2.4 GHz mode.
@@ -92,8 +118,16 @@ not yet known.
    needs a deliberate write-probe that captures each `0x06` value's visible
    result. Each probe must be reversible with `Fn + Shift`, and the keyboard
    should be watched the whole time. Not worth doing casually.
-3. **Bluetooth.** Even less promising: no vendor interface, no feature
-   reports, no command channel.
+3. **Onboard-mode control over Bluetooth.** The channel is bidirectional but
+   carried a constant heartbeat and never reported the mode. No command set is
+   documented. Possible in principle, unproven in practice.
+4. **Wireless keyboard config.** The keyboard has no vendor utility and no
+   firmware updater, so there is no ground truth to capture.
+4. **Onboard-mode control over the dongle.** The `0x06` write did change the
+   lighting, so this is the more promising wireless path. It needs a deliberate
+   write-probe that captures each `0x06` value's visible result. Each probe must
+   be reversible with `Fn + Shift`, and the keyboard should be watched the whole
+   time.
 
 ## Recommendation
 
