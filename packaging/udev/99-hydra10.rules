@@ -5,3 +5,10 @@ SUBSYSTEM=="usb", ATTRS{idVendor}=="258a", ATTRS{idProduct}=="010c", MODE="0660"
 # Portronics Hydra 10 — 2.4 GHz dongle (diagnostics only)
 KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3554", ATTRS{idProduct}=="fa09", MODE="0660", GROUP="input", TAG+="uaccess"
 SUBSYSTEM=="usb", ATTRS{idVendor}=="3554", ATTRS{idProduct}=="fa09", MODE="0660", GROUP="input", TAG+="uaccess"
+
+# Bluetooth HID nodes appear under uhid with id/vendor=0000 and no name
+# attribute, so they cannot be matched by VID/PID or product name. Grant
+# access manually for diagnostics:
+#   sudo chgrp input /dev/hidrawN && sudo chmod 0660 /dev/hidrawN
+
+

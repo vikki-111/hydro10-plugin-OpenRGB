@@ -42,7 +42,8 @@ The `.so` is copied to `~/.config/OpenRGB/plugins/`. Restart OpenRGB.
 - `0x04` and `0x0A` config writes are never used.
 - No firmware flashing.
 - Per-key RGB requires wired USB-C; the 2.4 GHz dongle and Bluetooth expose no
-  full LED channel.
+  full LED channel. See `docs/dongle-feasibility.md` for the measured report
+  sizes and why a wireless version is not viable.
 
 ## Troubleshooting
 

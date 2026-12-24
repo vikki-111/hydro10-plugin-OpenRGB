@@ -1,0 +1,6 @@
+"custom/hydra10": {
+  "exec": "hydra10 waybar",
+  "interval": 5,
+  "return-type": "json",
+  "tooltip": true
+}
